@@ -1,7 +1,10 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { CenariosAnaliticosComponent } from './components/cenarios-analiticos.component';
 import { ColetaDadosComponent } from './components/coleta-dados.component';
+import { CorrelacaoRegressaoComponent } from './components/correlacao-regressao.component';
 import { EmBreveComponent } from './components/em-breve.component';
+import { GraficosEstagioCriticoComponent } from './components/graficos-estagio-critico.component';
+import { MatrizKComponent } from './components/matriz-k.component';
 import { ImportarModalComponent } from './components/importar-modal.component';
 import { TabelaMediaComponent } from './components/tabela-media.component';
 import { TabelaVidaComponent } from './components/tabela-vida.component';
@@ -28,6 +31,9 @@ interface Aba {
     ImportarModalComponent,
     TabelaVidaComponent,
     TabelaMediaComponent,
+    MatrizKComponent,
+    CorrelacaoRegressaoComponent,
+    GraficosEstagioCriticoComponent,
     EmBreveComponent,
   ],
   templateUrl: './app.html',
@@ -41,9 +47,9 @@ export class App implements OnInit {
     { indice: 1, titulo: '1. Coleta & Amostras', disponivel: true },
     { indice: 2, titulo: '2. Tabela de Vida por Talhão', disponivel: true },
     { indice: 3, titulo: '3. Tabela Média & MI', disponivel: true },
-    { indice: 4, titulo: '4. Matriz de k & K total', disponivel: false },
-    { indice: 5, titulo: '5. Correlação & Regressão', disponivel: false },
-    { indice: 6, titulo: '6. Gráficos & Estágio Crítico', disponivel: false },
+    { indice: 4, titulo: '4. Matriz de k & K total', disponivel: true },
+    { indice: 5, titulo: '5. Correlação & Regressão', disponivel: true },
+    { indice: 6, titulo: '6. Gráficos & Estágio Crítico', disponivel: true },
     { indice: 7, titulo: '7. Ranking de Criticidade', disponivel: false },
   ];
 

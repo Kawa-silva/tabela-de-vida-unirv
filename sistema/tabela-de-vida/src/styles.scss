@@ -107,6 +107,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #86efac; border-c
 .data-table tbody tr:nth-child(even) { background: #f8fafc; }
 .data-table tr.terminal td { color: var(--muted); font-style: italic; }
 .data-table tr.destaque td { background: var(--dourado-claro); }
+.data-table td.destaque, .data-table th.destaque { background: var(--dourado-claro); color: var(--texto); }
+.data-table th.destaque { color: #854d0e; }
 .data-table .summary-row td { background: #f0fdf4; font-weight: 700; }
 .data-table.compact td, .data-table.compact th { padding: 4px 8px; }
 
@@ -253,3 +255,25 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #86efac; border-c
 .toast-sucesso { background: var(--verde-medio); }
 .toast-erro { background: var(--vermelho); }
 .toast-info { background: #2563eb; }
+
+/* ---------------------------------------------------------------- Entrega 2: gráficos SVG e ANOVA */
+.grafico { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--borda); border-radius: 8px; }
+.grafico text { font-family: inherit; fill: var(--texto); font-size: 11px; }
+.grafico .eixo { stroke: #94a3b8; stroke-width: 1; }
+.grafico .grade { stroke: #e2e8f0; stroke-width: 1; }
+.grafico .rotulo-eixo { fill: var(--muted); font-size: 11px; }
+.grafico.grande { max-width: 1000px; margin: 0 auto; }
+.grafico.grande text { font-size: 12.5px; }
+.grafico.pequeno text { font-size: 15px; }
+@media (max-width: 900px) { .grafico-grid { grid-template-columns: 1fr !important; } }
+.grafico-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 10px; }
+.grafico-box { border: 1px solid var(--borda); border-radius: 8px; padding: 10px; }
+.grafico-box.destaque { border-color: #fde68a; background: var(--dourado-claro); }
+.grafico-box h4 { margin-top: 0; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.8rem; }
+.legenda .item { display: inline-flex; align-items: center; gap: 5px; }
+.legenda .amostra { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.anova-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+.anova-grid .table-wrap { margin: 6px 0; }
+.sig-sim { color: var(--verde); font-weight: 700; }
+.alert-aviso { background: var(--dourado-claro); color: #854d0e; }

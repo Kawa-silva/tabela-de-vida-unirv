@@ -1,0 +1,124 @@
+@if (cenario(); as c) {
+  @if (analise(); as a) {
+    @if (!a.suficiente) {
+      <section class="card">
+        <h2>Gráficos &amp; Estágio Crítico</h2>
+        <div class="alert alert-aviso">Para os gráficos de fator-chave são necessários ao menos 3 talhões com dados (hoje: {{ a.n }}).</div>
+      </section>
+    } @else {
+      <section class="card">
+        <h2>Parte A — Determinação Gráfica do Estágio Crítico</h2>
+        <p class="muted">{{ c.nome }} — método de Varley &amp; Gradwell (flutuação de kx vs K total) e inclinação bi (Podoler &amp; Rogers, 1975)</p>
+
+        @if (a.estagioCritico; as e) {
+          <div class="summary-grid">
+            <div class="summary-card destaque">
+              <span class="label">Estágio crítico (maior b)</span>
+              <strong>{{ e.label }}</strong>
+              <span class="small">b = {{ e.b | num: 4 }}</span>
+            </div>
+          </div>
+        } @else {
+          <div class="alert alert-aviso">K total não varia entre os talhões: não é possível apontar o estágio crítico.</div>
+        }
+
+        <h4>Inclinações bi da regressão kx × K total (gráfico de barras)</h4>
+        @if (barras(); as g) {
+          <svg class="grafico grande" [attr.viewBox]="'0 0 ' + LG + ' ' + AG" role="img" aria-label="Inclinação b por estágio">
+            @for (m of g.marcasY; track m.pos) {
+              <line class="grade" [attr.x1]="areaG.x1" [attr.x2]="areaG.x2" [attr.y1]="m.pos" [attr.y2]="m.pos" />
+              <text [attr.x]="areaG.x1 - 6" [attr.y]="m.pos + 4" text-anchor="end">{{ m.rotulo }}</text>
+            }
+            <line class="eixo" [attr.x1]="areaG.x1" [attr.x2]="areaG.x1" [attr.y1]="areaG.y1" [attr.y2]="areaG.y2" />
+            <line class="eixo" [attr.x1]="areaG.x1" [attr.x2]="areaG.x2" [attr.y1]="g.zero" [attr.y2]="g.zero" />
+            @for (b of g.barras; track b.codigo) {
+              <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [attr.fill]="b.cor" rx="3" />
+              <text [attr.x]="b.x + b.w / 2" [attr.y]="b.rotuloY" text-anchor="middle">{{ b.valor }}</text>
+              <text [attr.x]="b.x + b.w / 2" [attr.y]="areaG.y2 + 16" text-anchor="middle">{{ b.codigo }}</text>
+            }
+            <text class="rotulo-eixo" [attr.x]="(areaG.x1 + areaG.x2) / 2" [attr.y]="AG - 6" text-anchor="middle">Estágio</text>
+            <text class="rotulo-eixo" [attr.transform]="giroYG" text-anchor="middle">Inclinação b</text>
+          </svg>
+          <div class="legenda">
+            <span class="item"><span class="amostra" style="background:#ca8a04"></span> Estágio crítico (maior b)</span>
+            <span class="item"><span class="amostra" style="background:#16a34a"></span> Demais estágios</span>
+          </div>
+        }
+
+        <h4>Flutuação de kx e K total ao longo dos talhões (gráfico de linhas)</h4>
+        @if (linhas(); as g) {
+          <svg class="grafico grande" [attr.viewBox]="'0 0 ' + LG + ' ' + AG" role="img" aria-label="kx e K total por talhão">
+            @for (m of g.marcasY; track m.pos) {
+              <line class="grade" [attr.x1]="areaG.x1" [attr.x2]="areaG.x2" [attr.y1]="m.pos" [attr.y2]="m.pos" />
+              <text [attr.x]="areaG.x1 - 6" [attr.y]="m.pos + 4" text-anchor="end">{{ m.rotulo }}</text>
+            }
+            <line class="eixo" [attr.x1]="areaG.x1" [attr.x2]="areaG.x1" [attr.y1]="areaG.y1" [attr.y2]="areaG.y2" />
+            <line class="eixo" [attr.x1]="areaG.x1" [attr.x2]="areaG.x2" [attr.y1]="g.yBase" [attr.y2]="g.yBase" />
+            @for (m of g.marcasX; track $index) {
+              <text [attr.x]="m.pos" [attr.y]="areaG.y2 + 16" text-anchor="middle">{{ m.rotulo }}</text>
+            }
+            @for (s of g.series; track s.nome) {
+              <path [attr.d]="s.caminho" fill="none" [attr.stroke]="s.cor" [attr.stroke-width]="s.espessura" stroke-linejoin="round" />
+              @for (p of s.pontos; track $index) {
+                <circle [attr.cx]="p.x" [attr.cy]="p.y" r="3.5" [attr.fill]="s.cor" />
+              }
+            }
+            <text class="rotulo-eixo" [attr.x]="(areaG.x1 + areaG.x2) / 2" [attr.y]="AG - 6" text-anchor="middle">Talhão</text>
+            <text class="rotulo-eixo" [attr.transform]="giroYG" text-anchor="middle">kx e K total (log₁₀)</text>
+          </svg>
+          <div class="legenda">
+            @for (s of g.series; track s.nome) {
+              <span class="item"><span class="amostra" [style.background]="s.cor"></span> {{ s.nome }}</span>
+            }
+          </div>
+        }
+        <div class="nota">
+          O estágio crítico é aquele cuja linha de kx acompanha a linha de K total (maior inclinação b na regressão de kx sobre K total).
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Parte B — Gráficos de Dispersão por Estágio (K total × kx) com Reta de Regressão</h2>
+        <p class="muted">Cada ponto é um talhão; eixo x = K total, eixo y = kx do estágio</p>
+        <div class="grafico-grid">
+          @for (d of dispersoes(); track d.codigo) {
+            <div class="grafico-box" [class.destaque]="d.critico">
+              <h4>{{ d.label }} @if (d.critico) { <span class="pill pill-alerta">crítico</span> }</h4>
+              <svg class="grafico pequeno" [attr.viewBox]="'0 0 ' + L + ' ' + A" role="img" [attr.aria-label]="'Dispersão ' + d.label">
+                @for (m of d.marcasY; track m.pos) {
+                  <line class="grade" [attr.x1]="area.x1" [attr.x2]="area.x2" [attr.y1]="m.pos" [attr.y2]="m.pos" />
+                  <text [attr.x]="area.x1 - 6" [attr.y]="m.pos + 4" text-anchor="end">{{ m.rotulo }}</text>
+                }
+                @for (m of d.marcasX; track m.pos) {
+                  <text [attr.x]="m.pos" [attr.y]="area.y2 + 16" text-anchor="middle">{{ m.rotulo }}</text>
+                }
+                <line class="eixo" [attr.x1]="area.x1" [attr.x2]="area.x1" [attr.y1]="area.y1" [attr.y2]="area.y2" />
+                <line class="eixo" [attr.x1]="area.x1" [attr.x2]="area.x2" [attr.y1]="d.yBase" [attr.y2]="d.yBase" />
+                @if (d.reta; as r) {
+                  <clipPath [attr.id]="'area-' + d.codigo">
+                    <rect [attr.x]="area.x1" [attr.y]="area.y1" [attr.width]="area.x2 - area.x1" [attr.height]="area.y2 - area.y1" />
+                  </clipPath>
+                  <line [attr.clip-path]="'url(#area-' + d.codigo + ')'" [attr.x1]="r.x1" [attr.y1]="r.y1" [attr.x2]="r.x2" [attr.y2]="r.y2" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 4" />
+                }
+                @for (p of d.pontos; track $index) {
+                  <circle [attr.cx]="p.x" [attr.cy]="p.y" r="6" fill="#166534" stroke="#fff" stroke-width="1.5" />
+                }
+                <text class="rotulo-eixo" [attr.x]="(area.x1 + area.x2) / 2" [attr.y]="A - 6" text-anchor="middle">K total</text>
+                <text class="rotulo-eixo" [attr.transform]="giroY" text-anchor="middle">k({{ d.codigo }})</text>
+              </svg>
+              <p class="small muted">{{ d.equacao }}</p>
+            </div>
+          }
+        </div>
+        <div class="legenda">
+          <span class="item"><span class="amostra" style="background:#166534"></span> Talhão</span>
+          <span class="item"><span class="amostra" style="background:#b91c1c"></span> Reta de regressão</span>
+        </div>
+      </section>
+    }
+  } @else {
+    <section class="card center"><p class="muted">Sem dados para os gráficos.</p></section>
+  }
+} @else {
+  <section class="card center"><p class="muted">Nenhum cenário ativo.</p></section>
+}
