@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api.config';
+import { AnaliseFatorChave, computeKeyFactorAnalysis } from './fator-chave.math';
 import { computeCompleteAnalysis, ResultadoAnalise } from './life-table.math';
 import {
   CenarioAnalitico,
@@ -66,6 +67,12 @@ export class LifeTableService {
 
   readonly plotLifeTables = computed(() => this.analise()?.tabelasPorTalhao ?? []);
   readonly meanLifeTable = computed(() => this.analise()?.tabelaMedia ?? null);
+
+  /** Entrega 2 — matriz de k, Pearson, ANOVA e estágio crítico (calculados no front, como a Entrega 1) */
+  readonly fatorChave = computed<AnaliseFatorChave | null>(() => {
+    const tabelas = this.plotLifeTables();
+    return tabelas.length ? computeKeyFactorAnalysis(tabelas) : null;
+  });
 
   // ------------------------------------------------------------------ notificações
   notificar(texto: string, tipo: Notificacao['tipo'] = 'sucesso'): void {

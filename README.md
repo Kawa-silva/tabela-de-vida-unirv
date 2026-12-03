@@ -60,9 +60,27 @@ Sem Git Bash: `cd sistema/backend && npm install && npm run start:dev` e `cd sis
 - [x] RF010 — tabela de vida por talhão (com alternância do 100rx)
 - [x] RF011 — tabela média e mortalidade indispensável (MIx)
 
-**Entrega 2 (pendente):** RF012–RF018 — matriz de k com erro padrão, correlação de Pearson, ANOVA,
-gráficos SVG e ranking de criticidade. As abas 4 a 7 já existem no frontend como espaço reservado e o
-`LifeTableMathEngine` está preparado para receber os novos cálculos.
+### Entrega 2
+
+- [x] Aba 4 — matriz de kx e Ktotal por talhão, com média e erro padrão (desvio amostral n − 1 / √n)
+- [x] Aba 5, Parte A — correlação linear de Pearson (r) de cada kx com Ktotal e significância (t, p)
+- [x] Aba 5, Parte B — ANOVA completa da regressão linear simples kx = a + b·Ktotal, por estágio
+- [x] Aba 6, Parte A — determinação gráfica do estágio crítico: barras das inclinações b e linhas de kx vs Ktotal (Varley & Gradwell), em SVG
+- [x] Aba 6, Parte B — gráficos SVG de dispersão (x = Ktotal, y = kx) com reta de regressão, um por estágio
+- [ ] Aba 7 — ranking de criticidade (ainda "em breve")
+
+Fórmulas (em `fator-chave.math.ts` e `estatistica.math.ts`, idênticos no backend e no frontend):
+
+- Pearson: r = Σ(K − K̄)(k − k̄) / √[Σ(K − K̄)² · Σ(k − k̄)²]
+- Teste t: t = r · √[(n − 2) / (1 − r²)], gl = n − 2, p bicaudal pela t de Student
+- ANOVA da regressão: b = Σ(K − K̄)(k − k̄) / Σ(K − K̄)²; a = k̄ − b·K̄; SQreg = b·Σ(K − K̄)(k − k̄);
+  SQres = SQtotal − SQreg; QM = SQ / GL (GL: 1, n − 2, n − 1); F = QMreg / QMres, p pela F(1, n − 2)
+- Estágio crítico (Podoler & Rogers, 1975): estágio de maior inclinação b
+- Os p-valores usam a função beta incompleta regularizada (fração continuada) e lnGamma de Lanczos.
+  São necessários ao menos 3 talhões com dados; casos degenerados não geram NaN (p = 1; ajuste perfeito: p = 0).
+
+Testes: `cd sistema/backend && npm test` (rápido: `npm run test:rapido`).
+O endpoint `POST /api/analise/calcular` também devolve `fatorChave`.
 
 ## Decisões de projeto
 
@@ -96,4 +114,5 @@ gráficos SVG e ranking de criticidade. As abas 4 a 7 já existem no frontend co
 ## Equipe
 
 - Kawã Santos
-- (parceiro de dupla)
+- Pedro Lucas
+  

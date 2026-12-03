@@ -1,13 +1,12 @@
 import { Component, input } from '@angular/core';
 
-/** Abas 4 a 7 (RF012–RF018) — previstas para a Entrega 2. */
+/** Aba 7 (ranking de criticidade) — ainda não implementada. */
 @Component({
   selector: 'app-em-breve',
   template: `
     <section class="card center">
       <h2>{{ titulo() }}</h2>
-      <p class="muted">Esta aba faz parte da <strong>Entrega 2</strong> (RF012 a RF018): matriz de k, correlação de Pearson,
-        ANOVA da regressão, gráficos SVG e ranking de criticidade.</p>
+      <p class="muted">O ranking de criticidade ainda não está disponível e será entregue em uma próxima etapa.</p>
     </section>
   `,
 })

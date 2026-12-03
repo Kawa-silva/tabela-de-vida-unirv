@@ -1,0 +1,75 @@
+@if (cenario(); as c) {
+  @if (analise(); as a) {
+    @if (!a.suficiente) {
+      <section class="card">
+        <h2>Correlação &amp; Regressão</h2>
+        <div class="alert alert-aviso">Para testar a significância são necessários ao menos 3 talhões com dados (hoje: {{ a.n }}).</div>
+      </section>
+    } @else {
+      <section class="card">
+        <h2>Parte A — Correlação Linear de Pearson (r) e Significância (t, p)</h2>
+        <p class="muted">{{ c.nome }} — correlação de cada kx com K total em n = {{ a.n }} talhões (gl = n − 2 = {{ a.n - 2 }})</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Estágio</th><th>r</th><th>r²</th><th>t</th><th>gl</th><th>p (bicaudal)</th><th>Significativo (p &lt; 0,05)</th></tr>
+            </thead>
+            <tbody>
+              @for (r of a.correlacoes; track r.codigo) {
+                <tr [class.destaque]="r.codigo === a.estagioCritico?.codigo">
+                  <td><strong>{{ r.label }}</strong></td>
+                  <td>{{ r.r | num: 4 }}</td>
+                  <td>{{ r.r2 | num: 4 }}</td>
+                  <td>{{ r.t | num: 3 }}</td>
+                  <td>{{ r.gl }}</td>
+                  <td>{{ r.p | num: 4 }}</td>
+                  <td [class.sig-sim]="r.significativo">{{ r.significativo ? 'Sim' : 'Não' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="nota">
+          <strong>Fórmulas:</strong> r = Σ(K − K̄)(k − k̄) / √[Σ(K − K̄)² · Σ(k − k̄)²]; t = r · √[(n − 2) / (1 − r²)] com n − 2 graus de
+          liberdade; p pela distribuição t de Student (bicaudal). Linha destacada: estágio crítico (maior b).
+          Quando |r| = 1, t não é definido (—) e p = 0.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Parte B — ANOVA da Regressão Linear Simples (kx = a + b · K total)</h2>
+        <p class="muted">Uma análise de variância por estágio; F = QM regressão / QM resíduo com (1, n − 2) graus de liberdade</p>
+        <div class="anova-grid">
+          @for (e of a.anova; track e.codigo) {
+            <div class="grafico-box" [class.destaque]="e.codigo === a.estagioCritico?.codigo">
+              <h4>{{ e.label }}</h4>
+              <p class="small">k = {{ e.a | num: 4 }} {{ e.b < 0 ? '−' : '+' }} {{ abs(e.b) | num: 4 }} · K total &nbsp;|&nbsp; R² = {{ e.r2 | num: 4 }}</p>
+              <div class="table-wrap">
+                <table class="data-table compact">
+                  <thead><tr><th>Fonte</th><th>GL</th><th>SQ</th><th>QM</th><th>F</th><th>p</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td>Regressão</td><td>{{ e.glReg }}</td><td>{{ e.sqReg | num: 4 }}</td><td>{{ e.qmReg | num: 4 }}</td>
+                      <td>{{ e.F | num: 3 }}</td><td [class.sig-sim]="e.significativo">{{ e.p | num: 4 }}</td>
+                    </tr>
+                    <tr><td>Resíduo</td><td>{{ e.glRes }}</td><td>{{ e.sqRes | num: 4 }}</td><td>{{ e.qmRes | num: 4 }}</td><td></td><td></td></tr>
+                    <tr class="summary-row"><td>Total</td><td>{{ e.glTotal }}</td><td>{{ e.sqTotal | num: 4 }}</td><td></td><td></td><td></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="small" [class.sig-sim]="e.significativo">{{ e.significativo ? 'Regressão significativa (p < 0,05)' : 'Regressão não significativa' }}</p>
+            </div>
+          }
+        </div>
+        <div class="nota">
+          <strong>Nota:</strong> SQ regressão = b · Σ(K − K̄)(k − k̄); SQ resíduo = SQ total − SQ regressão; b é a inclinação usada no critério de
+          Podoler &amp; Rogers (1975). Como a soma dos kx é o K total, a soma dos b de todos os estágios é 1.
+        </div>
+      </section>
+    }
+  } @else {
+    <section class="card center"><p class="muted">Sem dados para analisar.</p></section>
+  }
+} @else {
+  <section class="card center"><p class="muted">Nenhum cenário ativo.</p></section>
+}
