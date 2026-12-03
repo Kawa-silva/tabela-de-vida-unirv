@@ -1,0 +1,77 @@
+@if (cenario(); as c) {
+  <section class="card">
+    <div class="section-header">
+      <div>
+        <h2>Matriz de kx e K total por Talhão — Média e Erro Padrão</h2>
+        <p class="muted">{{ c.nome }} — kx = log₁₀(Lx) − log₁₀(Lx+1) de cada estágio em cada talhão; K total = Σ kx</p>
+      </div>
+    </div>
+
+    @if (analise(); as a) {
+      @if (a.n === 0) {
+        <div class="alert alert-aviso">Nenhum talhão com ovos contados. Registre amostras na aba 1.</div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Talhão</th>
+                @for (f of a.matrizK.fases; track f.codigo; let i = $index) {
+                  <th [class.destaque]="i === indiceMaiorK()" [title]="'k(' + f.codigo + ')'">k {{ f.label }}</th>
+                }
+                <th>K total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of a.matrizK.linhas; track l.talhaoNumero) {
+                <tr>
+                  <td><strong>{{ l.talhaoNome }}</strong></td>
+                  @for (k of l.k; track $index) {
+                    <td [class.destaque]="$index === indiceMaiorK()">{{ k | num: 4 }}</td>
+                  }
+                  <td><strong>{{ l.Ktotal | num: 4 }}</strong></td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr class="summary-row">
+                <td>Média</td>
+                @for (m of a.matrizK.media; track $index) {
+                  <td>{{ m | num: 4 }}</td>
+                }
+                <td>{{ a.matrizK.mediaK | num: 4 }}</td>
+              </tr>
+              <tr class="summary-row">
+                <td>Erro padrão</td>
+                @for (e of a.matrizK.erroPadrao; track $index) {
+                  <td>{{ e | num: 4 }}</td>
+                }
+                <td>{{ a.matrizK.erroPadraoK | num: 4 }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        @if (indiceMaiorK() >= 0) {
+          <div class="summary-grid">
+            <div class="summary-card destaque">
+              <span class="label">Maior k médio</span>
+              <strong>{{ a.matrizK.fases[indiceMaiorK()].label }}</strong>
+              <span class="small">k̄ = {{ a.matrizK.media[indiceMaiorK()] | num: 4 }} ± {{ a.matrizK.erroPadrao[indiceMaiorK()] | num: 4 }}</span>
+            </div>
+            <div class="summary-card">
+              <span class="label">K total médio</span>
+              <strong>{{ a.matrizK.mediaK | num: 4 }}</strong>
+              <span class="small">± {{ a.matrizK.erroPadraoK | num: 4 }} (n = {{ a.n }} talhões)</span>
+            </div>
+          </div>
+        }
+        <div class="nota">
+          <strong>Nota:</strong> erro padrão = desvio padrão amostral (n − 1) / √n. Somente talhões com ovos contados entram na matriz.
+        </div>
+      }
+    }
+  </section>
+} @else {
+  <section class="card center"><p class="muted">Nenhum cenário ativo.</p></section>
+}
