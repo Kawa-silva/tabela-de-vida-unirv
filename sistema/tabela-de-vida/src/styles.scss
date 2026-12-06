@@ -277,3 +277,13 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #86efac; border-c
 .anova-grid .table-wrap { margin: 6px 0; }
 .sig-sim { color: var(--verde); font-weight: 700; }
 .alert-aviso { background: var(--dourado-claro); color: #854d0e; }
+
+/* ---------------------------------------------------------------- Entrega 3: Pearson, ANOVA por estágio, ranking */
+.pearson-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 1100px) { .pearson-grid { grid-template-columns: 1fr; } }
+.pearson-matriz td { text-align: center; }
+.pearson-matriz td:first-child { text-align: left; }
+.pearson-matriz td.diagonal { background: #e2e8f0; font-weight: 700; }
+.pearson-matriz tr.linha-k td { border-top: 2px solid var(--verde); font-weight: 600; }
+.abas-estagio { flex-wrap: wrap; margin: 6px 0 12px; }
+.abas-estagio button { cursor: pointer; }

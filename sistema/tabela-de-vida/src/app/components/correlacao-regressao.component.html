@@ -8,62 +8,142 @@
     } @else {
       <section class="card">
         <h2>Parte A — Correlação Linear de Pearson (r) e Significância (t, p)</h2>
-        <p class="muted">{{ c.nome }} — correlação de cada kx com K total em n = {{ a.n }} talhões (gl = n − 2 = {{ a.n - 2 }})</p>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr><th>Estágio</th><th>r</th><th>r²</th><th>t</th><th>gl</th><th>p (bicaudal)</th><th>Significativo (p &lt; 0,05)</th></tr>
-            </thead>
-            <tbody>
-              @for (r of a.correlacoes; track r.codigo) {
-                <tr [class.destaque]="r.codigo === a.estagioCritico?.codigo">
-                  <td><strong>{{ r.label }}</strong></td>
-                  <td>{{ r.r | num: 4 }}</td>
-                  <td>{{ r.r2 | num: 4 }}</td>
-                  <td>{{ r.t | num: 3 }}</td>
-                  <td>{{ r.gl }}</td>
-                  <td>{{ r.p | num: 4 }}</td>
-                  <td [class.sig-sim]="r.significativo">{{ r.significativo ? 'Sim' : 'Não' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+        <p class="muted">{{ c.nome }} — n = {{ a.n }} talhões (gl = n − 2 = {{ a.n - 2 }})</p>
+
+        <div class="pearson-grid">
+          <div>
+            <h4>Matriz de correlação de Pearson (triangular inferior)</h4>
+            <div class="table-wrap">
+              <table class="data-table compact pearson-matriz">
+                <thead>
+                  <tr>
+                    <th></th>
+                    @for (v of a.pearson.variaveis; track v.codigo) { <th>{{ v.codigo }}</th> }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (linha of a.pearson.r; track $index; let i = $index) {
+                    <tr [class.linha-k]="i === a.pearson.r.length - 1">
+                      <td><strong>{{ a.pearson.variaveis[i].codigo }}</strong></td>
+                      @for (r of linha; track $index; let j = $index) {
+                        @if (j <= i) {
+                          <td [class.diagonal]="i === j" [style.background]="i === j ? null : corDoR(r)">{{ r | num: 4 }}</td>
+                        } @else {
+                          <td></td>
+                        }
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="small muted">Cada célula é o r entre duas variáveis; a última linha (K) é a correlação de cada kx com o K total.
+              Verde = correlação positiva, vermelho = negativa; quanto mais forte a cor, maior |r|.</p>
+          </div>
+
+          <div>
+            <h4>Correlação de cada kx com o K total</h4>
+            <div class="table-wrap">
+              <table class="data-table compact">
+                <thead>
+                  <tr><th>Estágio</th><th>r</th><th>R²</th><th>t</th><th>gl</th><th>p (bicaudal)</th><th>p &lt; 0,05</th></tr>
+                </thead>
+                <tbody>
+                  @for (r of a.correlacoes; track r.codigo) {
+                    <tr [class.destaque]="r.codigo === a.estagioCritico?.codigo">
+                      <td><strong>{{ r.label }}</strong></td>
+                      <td>{{ r.r | num: 4 }}</td>
+                      <td>{{ r.r2 | num: 4 }}</td>
+                      <td>{{ r.t | num: 3 }}</td>
+                      <td>{{ r.gl }}</td>
+                      <td>{{ r.p | num: 4 }}</td>
+                      <td [class.sig-sim]="r.significativo">{{ r.significativo ? 'Sim' : 'Não' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
         <div class="nota">
-          <strong>Fórmulas:</strong> r = Σ(K − K̄)(k − k̄) / √[Σ(K − K̄)² · Σ(k − k̄)²]; t = r · √[(n − 2) / (1 − r²)] com n − 2 graus de
+          <strong>Fórmulas:</strong> r = Σ(x − x̄)(y − ȳ) / √[Σ(x − x̄)² · Σ(y − ȳ)²]; t = r · √[(n − 2) / (1 − r²)] com n − 2 graus de
           liberdade; p pela distribuição t de Student (bicaudal). Linha destacada: estágio crítico (maior b).
           Quando |r| = 1, t não é definido (—) e p = 0.
         </div>
       </section>
 
       <section class="card">
-        <h2>Parte B — ANOVA da Regressão Linear Simples (kx = a + b · K total)</h2>
-        <p class="muted">Uma análise de variância por estágio; F = QM regressão / QM resíduo com (1, n − 2) graus de liberdade</p>
-        <div class="anova-grid">
+        <h2>Parte B — ANOVA Completa da Regressão Linear Simples (kx = a + b · K total)</h2>
+        <p class="muted">Escolha o estágio: uma análise de variância por estágio, com F = QM regressão / QM resíduo e (1, n − 2) graus de liberdade</p>
+
+        <div class="map-btn-group abas-estagio">
           @for (e of a.anova; track e.codigo) {
-            <div class="grafico-box" [class.destaque]="e.codigo === a.estagioCritico?.codigo">
-              <h4>{{ e.label }}</h4>
-              <p class="small">k = {{ e.a | num: 4 }} {{ e.b < 0 ? '−' : '+' }} {{ abs(e.b) | num: 4 }} · K total &nbsp;|&nbsp; R² = {{ e.r2 | num: 4 }}</p>
-              <div class="table-wrap">
-                <table class="data-table compact">
-                  <thead><tr><th>Fonte</th><th>GL</th><th>SQ</th><th>QM</th><th>F</th><th>p</th></tr></thead>
-                  <tbody>
-                    <tr>
-                      <td>Regressão</td><td>{{ e.glReg }}</td><td>{{ e.sqReg | num: 4 }}</td><td>{{ e.qmReg | num: 4 }}</td>
-                      <td>{{ e.F | num: 3 }}</td><td [class.sig-sim]="e.significativo">{{ e.p | num: 4 }}</td>
-                    </tr>
-                    <tr><td>Resíduo</td><td>{{ e.glRes }}</td><td>{{ e.sqRes | num: 4 }}</td><td>{{ e.qmRes | num: 4 }}</td><td></td><td></td></tr>
-                    <tr class="summary-row"><td>Total</td><td>{{ e.glTotal }}</td><td>{{ e.sqTotal | num: 4 }}</td><td></td><td></td><td></td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <p class="small" [class.sig-sim]="e.significativo">{{ e.significativo ? 'Regressão significativa (p < 0,05)' : 'Regressão não significativa' }}</p>
-            </div>
+            <button [class.active]="e.codigo === estagio()?.anova?.codigo" (click)="estagioSelecionado.set(e.codigo)">
+              {{ e.label }}@if (e.codigo === a.estagioCritico?.codigo) { ★ }
+            </button>
           }
         </div>
+
+        @if (estagio(); as s) {
+          @if (s.anova; as e) {
+            <div class="anova-grid">
+              <div class="grafico-box" [class.destaque]="e.codigo === a.estagioCritico?.codigo">
+                <h4>Quadro da ANOVA — {{ e.label }}</h4>
+                <p class="small">k = {{ e.a | num: 4 }} {{ e.b < 0 ? '−' : '+' }} {{ abs(e.b) | num: 4 }} · K total &nbsp;|&nbsp; R² = {{ e.r2 | num: 4 }}</p>
+                <div class="table-wrap">
+                  <table class="data-table compact">
+                    <thead><tr><th>Fonte de variação</th><th>GL</th><th>SQ</th><th>QM</th><th>F</th><th>p-valor</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td>Regressão</td><td>{{ e.glReg }}</td><td>{{ e.sqReg | num: 4 }}</td><td>{{ e.qmReg | num: 4 }}</td>
+                        <td>{{ e.F | num: 3 }}</td><td [class.sig-sim]="e.significativo">{{ e.p | num: 4 }}</td>
+                      </tr>
+                      <tr><td>Resíduo</td><td>{{ e.glRes }}</td><td>{{ e.sqRes | num: 4 }}</td><td>{{ e.qmRes | num: 4 }}</td><td></td><td></td></tr>
+                      <tr class="summary-row"><td>Total</td><td>{{ e.glTotal }}</td><td>{{ e.sqTotal | num: 4 }}</td><td></td><td></td><td></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="small">
+                  Conferência: SQ Reg + SQ Res = {{ e.sqReg + e.sqRes | num: 4 }} = SQ Total;
+                  QM Reg / QM Res = {{ e.qmRes > 0 ? (e.qmReg / e.qmRes | num: 3) : '—' }} = F
+                </p>
+                <p class="small" [class.sig-sim]="e.significativo">{{ e.significativo ? 'Regressão significativa (p < 0,05)' : 'Regressão não significativa (p ≥ 0,05)' }}</p>
+              </div>
+
+              @if (s.coeficientes; as k) {
+                <div class="grafico-box" [class.destaque]="e.codigo === a.estagioCritico?.codigo">
+                  <h4>Coeficientes da regressão — {{ e.label }}</h4>
+                  <p class="small">Teste t de cada coeficiente e intervalo de confiança de 95% (t crítico = {{ k.tCritico | num: 3 }}; gl = {{ a.n - 2 }})</p>
+                  <div class="table-wrap">
+                    <table class="data-table compact">
+                      <thead>
+                        <tr><th>Coeficiente</th><th>Estimativa</th><th>Erro padrão</th><th>t</th><th>p-valor</th><th>IC 95% inferior</th><th>IC 95% superior</th></tr>
+                      </thead>
+                      <tbody>
+                        @for (linha of [{ nome: 'Interseção (a)', v: k.interseccao }, { nome: 'Inclinação (b)', v: k.inclinacao }]; track linha.nome) {
+                          <tr>
+                            <td><strong>{{ linha.nome }}</strong></td>
+                            <td>{{ linha.v.estimativa | num: 4 }}</td>
+                            <td>{{ linha.v.erroPadrao | num: 4 }}</td>
+                            <td>{{ linha.v.t | num: 3 }}</td>
+                            <td [class.sig-sim]="linha.v.p < 0.05">{{ linha.v.p | num: 4 }}</td>
+                            <td>{{ linha.v.icInferior | num: 4 }}</td>
+                            <td>{{ linha.v.icSuperior | num: 4 }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="small muted">EP(b) = √(QM Res / Σ(K − K̄)²); EP(a) = √(QM Res · (1/n + K̄² / Σ(K − K̄)²)); IC = estimativa ± t crítico · EP.
+                    O t de b é o mesmo t da correlação na Parte A.</p>
+                </div>
+              }
+            </div>
+          }
+        }
         <div class="nota">
           <strong>Nota:</strong> SQ regressão = b · Σ(K − K̄)(k − k̄); SQ resíduo = SQ total − SQ regressão; b é a inclinação usada no critério de
-          Podoler &amp; Rogers (1975). Como a soma dos kx é o K total, a soma dos b de todos os estágios é 1.
+          Podoler &amp; Rogers (1975). Como a soma dos kx é o K total, a soma dos b de todos os estágios é 1. ★ = estágio crítico.
         </div>
       </section>
     }
