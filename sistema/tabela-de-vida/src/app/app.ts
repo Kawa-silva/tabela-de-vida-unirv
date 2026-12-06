@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { CenariosAnaliticosComponent } from './components/cenarios-analiticos.component';
 import { ColetaDadosComponent } from './components/coleta-dados.component';
 import { CorrelacaoRegressaoComponent } from './components/correlacao-regressao.component';
@@ -15,7 +15,6 @@ import { SelecaoContextService } from './selecao-context.service';
 interface Aba {
   indice: number;
   titulo: string;
-  disponivel: boolean;
 }
 
 /**
@@ -43,15 +42,24 @@ export class App implements OnInit {
   protected readonly selecao = inject(SelecaoContextService);
 
   protected readonly abas: Aba[] = [
-    { indice: 0, titulo: '0. Central de Cenários', disponivel: true },
-    { indice: 1, titulo: '1. Coleta & Amostras', disponivel: true },
-    { indice: 2, titulo: '2. Tabela de Vida por Talhão', disponivel: true },
-    { indice: 3, titulo: '3. Tabela Média & MI', disponivel: true },
-    { indice: 4, titulo: '4. Matriz de k & K total', disponivel: true },
-    { indice: 5, titulo: '5. Correlação & Regressão', disponivel: true },
-    { indice: 6, titulo: '6. Gráficos & Estágio Crítico', disponivel: true },
-    { indice: 7, titulo: '7. Ranking de Criticidade', disponivel: true },
+    { indice: 0, titulo: '0. Central de Cenários' },
+    { indice: 1, titulo: '1. Coleta & Amostras' },
+    { indice: 2, titulo: '2. Tabela de Vida por Talhão' },
+    { indice: 3, titulo: '3. Tabela Média & MI' },
+    { indice: 4, titulo: '4. Matriz de k & K total' },
+    { indice: 5, titulo: '5. Correlação & Regressão' },
+    { indice: 6, titulo: '6. Gráficos & Estágio Crítico' },
+    { indice: 7, titulo: '7. Ranking de Criticidade' },
   ];
+
+  /** contadores do cenário ativo exibidos no cabeçalho (talhões, amostras por talhão e pontos GPS) */
+  protected readonly contadores = computed(() => {
+    const c = this.lifeTable.cenarioAtivo();
+    if (!c) return null;
+    const pontos = c.talhoes.reduce((s, t) => s + t.amostras.length, 0);
+    const amostrasPorTalhao = Math.max(0, ...c.talhoes.map((t) => t.amostras.length));
+    return { talhoes: c.talhoes.length, amostrasPorTalhao, pontos };
+  });
 
   async ngOnInit(): Promise<void> {
     await Promise.all([this.selecao.carregarCatalogos(), this.lifeTable.carregarCenariosDoBackend()]);

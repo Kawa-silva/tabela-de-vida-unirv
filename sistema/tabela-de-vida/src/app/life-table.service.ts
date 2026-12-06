@@ -69,7 +69,7 @@ export class LifeTableService {
   readonly plotLifeTables = computed(() => this.analise()?.tabelasPorTalhao ?? []);
   readonly meanLifeTable = computed(() => this.analise()?.tabelaMedia ?? null);
 
-  /** Entrega 2 — matriz de k, Pearson, ANOVA e estágio crítico (calculados no front, como a Entrega 1) */
+  /** Abas 4 a 6 — matriz de k, Pearson, ANOVA e estágio crítico (mesmo cálculo do backend em fator-chave.math.ts) */
   readonly fatorChave = computed<AnaliseFatorChave | null>(() => {
     const tabelas = this.plotLifeTables();
     return tabelas.length ? computeKeyFactorAnalysis(tabelas) : null;
