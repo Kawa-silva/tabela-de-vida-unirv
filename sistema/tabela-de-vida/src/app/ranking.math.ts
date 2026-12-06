@@ -4,8 +4,9 @@
  * Classifica os estágios imaturos por 4 critérios. Cada critério dá um score de 0 a 100%:
  *  1. Podoler & Rogers + Varley & Gradwell: média de b / b máximo e r / r máximo (negativos contam 0)
  *  2. Mortalidade Indispensável (MIx): MIx / MIx máximo (tabela média)
- *  3. Potencial de Aumento (1/Sx): (1/Sx − 1) / maior (1/Sx − 1). 1/Sx − 1 é quanto a população que segue
- *     para a fase seguinte aumentaria se a mortalidade do estágio fosse eliminada (Sx = 0 → score 100)
+ *  3. Potencial de Aumento (1/Sx): 1/Sx / maior 1/Sx. 1/Sx é o fator pelo qual a população que segue para a
+ *     fase seguinte seria multiplicada se a mortalidade do estágio fosse eliminada (Sx = 0 → score 100).
+ *     Como MIx = L̄final · (1/Sx − 1), a ordem coincide com a do critério 2; muda a escala do score.
  *  4. Determinação (R² da ANOVA): R² × 100 da regressão kx × K total (0 quando b ≤ 0)
  * Empates são decididos pela maior inclinação b (no Potencial de Aumento, pelo maior 1/Sx).
  */
@@ -80,7 +81,9 @@ const DEFINICOES: { criterio: CriterioRanking; titulo: string; metrica: string; 
     criterio: 'potencial-aumento',
     titulo: 'Potencial de Aumento',
     metrica: '1/Sx',
-    descricao: 'Quanto a população que passa para a fase seguinte aumentaria sem a mortalidade do estágio: (1/Sx − 1) relativo ao maior.',
+    descricao:
+      'Fator 1/Sx pelo qual a população que passa para a fase seguinte seria multiplicada sem a mortalidade do estágio, relativo ao maior. ' +
+      'Como MIx = L̄final × (1/Sx − 1), a ordem coincide com a da Mortalidade Indispensável; o score mostra o fator multiplicativo.',
   },
   {
     criterio: 'determinacao',
@@ -102,9 +105,8 @@ function calcularScores(criterio: CriterioRanking, estagios: EstagioRanking[]): 
       return estagios.map((e) => relativo(e.MIx, maxMI));
     }
     case 'potencial-aumento': {
-      const excessos = estagios.map((e) => (e.potencial === null ? null : e.potencial - 1));
-      const maxExcesso = Math.max(0, ...excessos.filter((v): v is number => v !== null));
-      return excessos.map((v) => (v === null ? 100 : relativo(v, maxExcesso)));
+      const maxPotencial = Math.max(0, ...estagios.map((e) => e.potencial).filter((v): v is number => v !== null));
+      return estagios.map((e) => (e.potencial === null ? 100 : relativo(e.potencial, maxPotencial)));
     }
     case 'determinacao':
       return estagios.map((e) => (e.b > 0 ? Math.min(100, Math.max(0, e.r2 * 100)) : 0));

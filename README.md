@@ -101,7 +101,7 @@ Ranking de criticidade (`ranking.math.ts`, idêntico no backend e no frontend) �
 |---|---|
 | Podoler & Rogers + Varley & Gradwell | média de b / b máximo e r / r máximo (negativos contam 0) |
 | Mortalidade Indispensável | MIx / MIx máximo (tabela média, coorte de 1000 ovos) |
-| Potencial de Aumento | (1/Sx − 1) / maior (1/Sx − 1); Sx = 0 → 100 |
+| Potencial de Aumento | 1/Sx / maior 1/Sx; Sx = 0 → 100 (como MIx = L̄final · (1/Sx − 1), a ordem coincide com a do MIx) |
 | Determinação (R² / ANOVA) | R² × 100 da regressão kx × K total (0 quando b ≤ 0) |
 
 Empates são decididos pelo maior b (no Potencial de Aumento, pelo maior 1/Sx). O consenso é o estágio com mais 1º lugares.

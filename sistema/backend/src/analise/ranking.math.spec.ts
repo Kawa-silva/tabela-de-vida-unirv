@@ -56,6 +56,10 @@ describe('ranking de criticidade', () => {
     expect(mi.itens[0].score).toBeCloseTo(100, 10);
     const maiorPotencial = pot.itens.reduce((m, i) => ((i.potencial ?? Infinity) > (m.potencial ?? Infinity) ? i : m));
     expect(pot.itens[0].codigo).toBe(maiorPotencial.codigo);
+    expect(pot.itens[0].score).toBeCloseTo(100, 10);
+    pot.itens.forEach((i) => expect(i.score).toBeCloseTo((100 * (i.potencial as number)) / (maiorPotencial.potencial as number), 10));
+    // MIx = L̄final · (1/Sx − 1): mesma ordem do critério 2, com escala diferente
+    expect(pot.itens.map((i) => i.codigo)).toEqual(mi.itens.map((i) => i.codigo));
     const positivos = det.itens.filter((i) => i.b > 0);
     const maiorR2 = positivos.reduce((m, i) => (i.r2 > m.r2 ? i : m));
     expect(det.itens[0].codigo).toBe(maiorR2.codigo);
