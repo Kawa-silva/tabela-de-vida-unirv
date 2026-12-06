@@ -1,5 +1,5 @@
-import { pValorF, pValorT, regressaoLinear } from './estatistica.math';
-import { computeKeyFactorAnalysis } from './fator-chave.math';
+import { pValorF, pValorT, regressaoLinear, tCritico } from './estatistica.math';
+import { coeficientesDaRegressao, computeKeyFactorAnalysis } from './fator-chave.math';
 import { computeLifeTableForPlot, FaseInput, TabelaVidaTalhao, TalhaoInput } from './life-table.math';
 
 const fases: FaseInput[] = [
@@ -48,6 +48,24 @@ describe('regressão e Pearson', () => {
     expect(t * t).toBeCloseTo(F, 10);
     expect(pValorT(t, 3)).toBeCloseTo(pValorF(F, 1, 3), 8);
   });
+  it('t crítico bicaudal (tabela t de Student, α = 0,05)', () => {
+    expect(tCritico(1)).toBeCloseTo(12.706, 3);
+    expect(tCritico(3)).toBeCloseTo(3.182, 3);
+    expect(tCritico(8)).toBeCloseTo(2.306, 3);
+    expect(tCritico(30)).toBeCloseTo(2.042, 3);
+  });
+  it('coeficientes a e b com erro padrão, t e IC 95% (conferido com o PROJ.LIN do Excel)', () => {
+    const c = coeficientesDaRegressao({ codigo: 'x', label: 'x' }, regressaoLinear(x, y), 5, true);
+    expect(c.inclinacao.estimativa).toBeCloseTo(0.6, 10);
+    expect(c.inclinacao.erroPadrao).toBeCloseTo(0.282843, 5);
+    expect(c.inclinacao.t).toBeCloseTo(2.12132, 4);
+    expect(c.inclinacao.p).toBeCloseTo(pValorT(2.12132034, 3), 6);
+    expect(c.inclinacao.icInferior).toBeCloseTo(-0.30013, 4);
+    expect(c.inclinacao.icSuperior).toBeCloseTo(1.50013, 4);
+    expect(c.interseccao.estimativa).toBeCloseTo(2.2, 10);
+    expect(c.interseccao.erroPadrao).toBeCloseTo(0.938083, 5);
+    expect(c.interseccao.t).toBeCloseTo(2.34521, 4);
+  });
 });
 
 describe('analise de fator-chave', () => {
@@ -91,6 +109,43 @@ describe('analise de fator-chave', () => {
   it('ajuste perfeito: p = 0 e t/F nulos', () => {
     const a = computeKeyFactorAnalysis(tabelas([talhao(1, 1000, 500, 250, 100), talhao(2, 1000, 800, 400, 200), talhao(3, 1000, 300, 150, 60)]));
     expect(JSON.stringify(a)).not.toMatch(/NaN|Infinity/);
+  });
+
+  it('rodapé da matriz k: soma, desvio padrão e % do K total', () => {
+    const { matrizK: m } = computeKeyFactorAnalysis(ts);
+    m.fases.forEach((_, i) => {
+      expect(m.soma[i]).toBeCloseTo(m.media[i] * 4, 10);
+      expect(m.erroPadrao[i]).toBeCloseTo(m.desvioPadrao[i] / 2, 10);
+    });
+    expect(m.percentualK.reduce((s, v) => s + v, 0)).toBeCloseTo(100, 8);
+    expect(m.somaK).toBeCloseTo(m.mediaK * 4, 10);
+  });
+
+  it('matriz de Pearson: diagonal 1, simétrica e última coluna = r de cada kx com K total', () => {
+    const a = computeKeyFactorAnalysis(ts);
+    const { r, variaveis } = a.pearson;
+    expect(variaveis).toHaveLength(a.matrizK.fases.length + 1);
+    r.forEach((linha, i) => {
+      expect(linha[i]).toBe(1);
+      linha.forEach((v, j) => {
+        expect(v).toBeCloseTo(r[j][i], 12);
+        expect(Math.abs(v)).toBeLessThanOrEqual(1);
+      });
+    });
+    a.correlacoes.forEach((c, i) => expect(r[i][r.length - 1]).toBeCloseTo(c.r, 12));
+  });
+
+  it('coeficientes: t de b = t da correlação e IC 95% contém a estimativa', () => {
+    const a = computeKeyFactorAnalysis(ts);
+    a.coeficientes.forEach((c, i) => {
+      expect(c.inclinacao.estimativa).toBeCloseTo(a.anova[i].b, 12);
+      expect(c.interseccao.estimativa).toBeCloseTo(a.anova[i].a, 12);
+      expect(c.inclinacao.t as number).toBeCloseTo(a.correlacoes[i].t as number, 8);
+      expect(c.inclinacao.p).toBeCloseTo(a.correlacoes[i].p, 8);
+      expect(c.inclinacao.icInferior as number).toBeLessThanOrEqual(c.inclinacao.estimativa);
+      expect(c.inclinacao.icSuperior as number).toBeGreaterThanOrEqual(c.inclinacao.estimativa);
+    });
+    expect(a.estagioCritico?.r).toBeCloseTo(a.correlacoes.find((c) => c.codigo === a.estagioCritico?.codigo)!.r, 12);
   });
 
   it('ignora talhoes sem ovos', () => {
