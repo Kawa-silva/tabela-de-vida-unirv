@@ -287,3 +287,4 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #86efac; border-c
 .pearson-matriz tr.linha-k td { border-top: 2px solid var(--verde); font-weight: 600; }
 .abas-estagio { flex-wrap: wrap; margin: 6px 0 12px; }
 .abas-estagio button { cursor: pointer; }
+.banner-critico { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 10px; }
