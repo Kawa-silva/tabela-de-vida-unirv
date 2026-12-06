@@ -1,0 +1,101 @@
+@if (cenario(); as c) {
+  @if (ranking(); as r) {
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>Ranking de Criticidade dos Estágios</h2>
+          <p class="muted">{{ c.nome }} — {{ c.culturaNome }} · {{ c.pragaNome }} — n = {{ r.n }} talhões</p>
+        </div>
+        @if (r.consenso; as k) {
+          <span class="pill pill-alerta">Consenso: {{ k.label }} lidera em {{ k.vitorias }} de 4 critérios</span>
+        }
+      </div>
+
+      @if (!r.suficiente) {
+        <div class="alert alert-aviso">
+          Com menos de 3 talhões com dados, b, r e R² não têm significância estatística (hoje: {{ r.n }}). Os critérios de MIx e 1/Sx continuam válidos.
+        </div>
+      }
+
+      <h4>Critério de classificação</h4>
+      <div class="criterios-grid">
+        @for (k of r.criterios; track k.criterio; let i = $index) {
+          <button class="criterio-card" [class.active]="k.criterio === atual()?.criterio" (click)="criterio.set(k.criterio)">
+            <span class="label">Critério {{ i + 1 }}</span>
+            <strong>{{ k.titulo }}</strong>
+            <span class="small muted">Métrica: {{ k.metrica }}</span>
+            @if (k.itens[0]; as lider) {
+              <span class="small">1º lugar: <strong class="lider">{{ lider.label }}</strong> ({{ lider.score | num: 1 }}%)</span>
+            }
+          </button>
+        }
+      </div>
+
+      @if (atual(); as k) {
+        <div class="podio">
+          @for (item of podio(); track item.codigo) {
+            <div [class]="'degrau degrau-' + item.posicao">
+              <span class="medalha">{{ medalha(item.posicao) }}</span>
+              <strong>{{ item.label }}</strong>
+              <span class="score">{{ item.score | num: 1 }}%</span>
+              <div class="base">{{ item.posicao }}º</div>
+            </div>
+          }
+        </div>
+
+        <div class="critical-banner recomendacao">
+          🎯 <strong>Recomendação de MIP:</strong> {{ k.recomendacao }}
+        </div>
+
+        <h4>Classificação completa — {{ k.titulo }}</h4>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Posição</th><th>Estágio</th><th>Score</th>
+                <th [class.destaque]="k.criterio === 'podoler-varley'">b</th>
+                <th [class.destaque]="k.criterio === 'podoler-varley'">r</th>
+                <th [class.destaque]="k.criterio === 'mortalidade-indispensavel'">MIx</th>
+                <th [class.destaque]="k.criterio === 'mortalidade-indispensavel'">%MIx</th>
+                <th [class.destaque]="k.criterio === 'potencial-aumento'">Sx</th>
+                <th [class.destaque]="k.criterio === 'potencial-aumento'">1/Sx</th>
+                <th [class.destaque]="k.criterio === 'determinacao'">R²</th>
+                <th [class.destaque]="k.criterio === 'determinacao'">p (ANOVA)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of k.itens; track item.codigo) {
+                <tr [class.destaque]="item.posicao === 1">
+                  <td>{{ medalha(item.posicao) }}</td>
+                  <td><strong>{{ item.label }}</strong></td>
+                  <td class="bar-cell score-cell">
+                    <div class="bar" [style.width.%]="item.score"></div>
+                    <span>{{ item.score | num: 1 }}%</span>
+                  </td>
+                  <td>{{ item.b | num: 4 }}</td>
+                  <td>{{ item.r | num: 4 }}</td>
+                  <td>{{ item.MIx | num: 2 }}</td>
+                  <td>{{ item.MIxPercentual | num: 2 }}%</td>
+                  <td>{{ item.Sx | num: 4 }}</td>
+                  <td>{{ item.potencial === null ? '∞' : (item.potencial | num: 3) }}</td>
+                  <td>{{ item.r2 | num: 4 }}</td>
+                  <td [class.sig-sim]="item.significativo">{{ item.p | num: 4 }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="nota">
+          <strong>Como o score é calculado ({{ k.titulo }}):</strong> {{ k.descricao }}
+          O score vai de 0 a 100%; MIx e Sx vêm da tabela média (coorte de {{ r.coorteBase | num: 0 }} ovos),
+          b, r, R² e p vêm da regressão de kx sobre o K total (Abas 5 e 6).
+        </div>
+      }
+    </section>
+  } @else {
+    <section class="card center"><p class="muted">Sem dados para o ranking. Registre contagens na Aba 1.</p></section>
+  }
+} @else {
+  <section class="card center"><p class="muted">Nenhum cenário ativo.</p></section>
+}

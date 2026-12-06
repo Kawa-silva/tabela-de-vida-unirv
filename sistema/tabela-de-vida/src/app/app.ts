@@ -1,10 +1,10 @@
-import { Component, OnInit, computed, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CenariosAnaliticosComponent } from './components/cenarios-analiticos.component';
 import { ColetaDadosComponent } from './components/coleta-dados.component';
 import { CorrelacaoRegressaoComponent } from './components/correlacao-regressao.component';
-import { EmBreveComponent } from './components/em-breve.component';
 import { GraficosEstagioCriticoComponent } from './components/graficos-estagio-critico.component';
 import { MatrizKComponent } from './components/matriz-k.component';
+import { RankingCriticidadeComponent } from './components/ranking-criticidade.component';
 import { ImportarModalComponent } from './components/importar-modal.component';
 import { TabelaMediaComponent } from './components/tabela-media.component';
 import { TabelaVidaComponent } from './components/tabela-vida.component';
@@ -34,7 +34,7 @@ interface Aba {
     MatrizKComponent,
     CorrelacaoRegressaoComponent,
     GraficosEstagioCriticoComponent,
-    EmBreveComponent,
+    RankingCriticidadeComponent,
   ],
   templateUrl: './app.html',
 })
@@ -50,10 +50,8 @@ export class App implements OnInit {
     { indice: 4, titulo: '4. Matriz de k & K total', disponivel: true },
     { indice: 5, titulo: '5. Correlação & Regressão', disponivel: true },
     { indice: 6, titulo: '6. Gráficos & Estágio Crítico', disponivel: true },
-    { indice: 7, titulo: '7. Ranking de Criticidade', disponivel: false },
+    { indice: 7, titulo: '7. Ranking de Criticidade', disponivel: true },
   ];
-
-  protected readonly tituloAbaAtual = computed(() => this.abas[this.lifeTable.abaAtiva()]?.titulo ?? '');
 
   async ngOnInit(): Promise<void> {
     await Promise.all([this.selecao.carregarCatalogos(), this.lifeTable.carregarCenariosDoBackend()]);

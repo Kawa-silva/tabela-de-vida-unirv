@@ -144,7 +144,7 @@ function recomendar(def: (typeof DEFINICOES)[number], itens: ItemRanking[], coor
   return (
     `${primeiro.label} é o estágio mais crítico pelo critério ${def.titulo} (score ${fmt(primeiro.score, 1)}%). ` +
     `${justificativa(def.criterio, primeiro, coorteBase)} ` +
-    `Recomendação de MIP: concentrar o monitoramento e as táticas de controle (biológico, químico seletivo ou cultural) ` +
+    `Para o MIP: concentrar o monitoramento e as táticas de controle (biológico, químico seletivo ou cultural) ` +
     `no estágio ${primeiro.label}${secundario}.`
   );
 }

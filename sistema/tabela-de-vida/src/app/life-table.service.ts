@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api.config';
 import { AnaliseFatorChave, computeKeyFactorAnalysis } from './fator-chave.math';
 import { computeCompleteAnalysis, ResultadoAnalise } from './life-table.math';
+import { computeCriticalityRanking, RankingCriticidade } from './ranking.math';
 import {
   CenarioAnalitico,
   CriarCenarioPayload,
@@ -72,6 +73,12 @@ export class LifeTableService {
   readonly fatorChave = computed<AnaliseFatorChave | null>(() => {
     const tabelas = this.plotLifeTables();
     return tabelas.length ? computeKeyFactorAnalysis(tabelas) : null;
+  });
+
+  /** Aba 7 — ranking de criticidade pelos 4 critérios (mesmo cálculo do backend em ranking.math.ts) */
+  readonly ranking = computed<RankingCriticidade | null>(() => {
+    const fator = this.fatorChave();
+    return fator ? computeCriticalityRanking(fator, this.meanLifeTable()) : null;
   });
 
   // ------------------------------------------------------------------ notificações
