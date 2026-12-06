@@ -17,17 +17,17 @@
               <tr>
                 <th>Talhão</th>
                 @for (f of a.matrizK.fases; track f.codigo; let i = $index) {
-                  <th [class.destaque]="i === indiceMaiorK()" [title]="'k(' + f.codigo + ')'">k {{ f.label }}</th>
+                  <th [title]="'k(' + f.codigo + ')'">k {{ f.label }}</th>
                 }
                 <th>K total</th>
               </tr>
             </thead>
             <tbody>
-              @for (l of a.matrizK.linhas; track l.talhaoNumero) {
+              @for (l of a.matrizK.linhas; track l.talhaoNumero; let linha = $index) {
                 <tr>
                   <td><strong>{{ l.talhaoNome }}</strong></td>
                   @for (k of l.k; track $index) {
-                    <td [class.destaque]="$index === indiceMaiorK()">{{ k | num: 4 }}</td>
+                    <td [class.destaque]="$index === maiorPorLinha()[linha]">{{ k | num: 4 }}</td>
                   }
                   <td><strong>{{ l.Ktotal | num: 4 }}</strong></td>
                 </tr>
@@ -35,18 +35,29 @@
             </tbody>
             <tfoot>
               <tr class="summary-row">
-                <td>Média</td>
-                @for (m of a.matrizK.media; track $index) {
-                  <td>{{ m | num: 4 }}</td>
-                }
+                <td>Soma (Σ)</td>
+                @for (v of a.matrizK.soma; track $index) { <td>{{ v | num: 4 }}</td> }
+                <td>{{ a.matrizK.somaK | num: 4 }}</td>
+              </tr>
+              <tr class="summary-row">
+                <td>Média (k̄)</td>
+                @for (v of a.matrizK.media; track $index) { <td>{{ v | num: 4 }}</td> }
                 <td>{{ a.matrizK.mediaK | num: 4 }}</td>
               </tr>
               <tr class="summary-row">
-                <td>Erro padrão</td>
-                @for (e of a.matrizK.erroPadrao; track $index) {
-                  <td>{{ e | num: 4 }}</td>
-                }
+                <td>Desvio padrão (s)</td>
+                @for (v of a.matrizK.desvioPadrao; track $index) { <td>{{ v | num: 4 }}</td> }
+                <td>{{ a.matrizK.desvioPadraoK | num: 4 }}</td>
+              </tr>
+              <tr class="summary-row">
+                <td>Erro padrão (EP)</td>
+                @for (v of a.matrizK.erroPadrao; track $index) { <td>{{ v | num: 4 }}</td> }
                 <td>{{ a.matrizK.erroPadraoK | num: 4 }}</td>
+              </tr>
+              <tr class="summary-row">
+                <td>% do K total</td>
+                @for (v of a.matrizK.percentualK; track $index) { <td>{{ v | num: 2 }}%</td> }
+                <td>{{ somaPercentual() | num: 2 }}%</td>
               </tr>
             </tfoot>
           </table>
@@ -67,7 +78,8 @@
           </div>
         }
         <div class="nota">
-          <strong>Nota:</strong> erro padrão = desvio padrão amostral (n − 1) / √n. Somente talhões com ovos contados entram na matriz.
+          <strong>Nota:</strong> s = desvio padrão amostral (n − 1); EP = s / √n; % do K total = k̄x / K̄ × 100 (a soma dá 100%).
+          Em cada talhão, o maior kx aparece em destaque. Somente talhões com ovos contados entram na matriz.
         </div>
       }
     }

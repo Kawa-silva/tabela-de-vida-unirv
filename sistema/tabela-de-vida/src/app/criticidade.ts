@@ -3,7 +3,7 @@ import { TabelaVidaTalhao } from './life-table.math';
 /**
  * Prévia do estágio crítico pelo critério de Podoler & Rogers (1975):
  * inclinação b da regressão de cada kx sobre o Ktotal dos talhões; o maior b indica o fator-chave.
- * (A análise estatística completa — Pearson, ANOVA, ranking — entra na Entrega 2.)
+ * (A análise completa — Pearson, ANOVA e ranking — fica nas Abas 4 a 7.)
  */
 export function previaEstagioCritico(tabelas: TabelaVidaTalhao[]): { codigo: string; label: string; b: number } | null {
   if (tabelas.length < 2) return null;

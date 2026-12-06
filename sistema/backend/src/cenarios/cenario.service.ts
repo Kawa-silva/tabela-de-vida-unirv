@@ -140,11 +140,11 @@ export class CenarioService {
     return this.buscarCenario(idNovo);
   }
 
-  /** RN006: impede excluir o último cenário cadastrado. */
+  /** RN006: impede excluir o último cenário cadastrado (HTTP 400, como pede o plano de testes TC-05.2). */
   async excluirCenario(id: string): Promise<{ mensagem: string }> {
     await this.buscarCenario(id);
     if ((await this.repo.contarCenarios()) <= 1) {
-      throw ApiException.conflict('Não é possível excluir o único cenário cadastrado.');
+      throw ApiException.badRequest('Não é possível excluir o único cenário cadastrado.');
     }
     await this.repo.excluirCenario(id);
     return { mensagem: `Cenário "${id}" excluído com sucesso.` };

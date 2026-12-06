@@ -22,7 +22,7 @@ interface Dispersao {
 const fmt = (v: number, casas = 2): string => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
 const casasTicks = (ticks: number[]): number => (ticks.length > 1 && Math.abs(ticks[1] - ticks[0]) < 1 ? (Math.abs(ticks[1] - ticks[0]) < 0.1 ? 2 : 1) : 0);
 
-/** GraficosEstagioCriticoComponent — Aba 6: determinação gráfica do estágio crítico e dispersões por estágio. */
+/** GraficosEstagioCriticoComponent — Aba 6: estágio crítico (b, R², r, F), gráficos SVG, dispersões e tabela comparativa com Σ bi = 1. */
 @Component({
   selector: 'app-graficos-estagio-critico',
   imports: [NumPipe],
@@ -44,6 +44,18 @@ export class GraficosEstagioCriticoComponent {
   private cor(i: number): string {
     return CORES_SERIES[i % CORES_SERIES.length];
   }
+
+  /** Tabela comparativa: b, r, R², F e p de cada estágio, do maior para o menor b */
+  protected readonly comparativo = computed(() => {
+    const a = this.analise();
+    if (!a) return [];
+    return a.anova
+      .map((e, i) => ({ codigo: e.codigo, label: e.label, b: e.b, r: a.correlacoes[i]?.r ?? 0, r2: e.r2, F: e.F, p: e.p, significativo: e.significativo }))
+      .sort((x, y) => y.b - x.b);
+  });
+
+  /** Σ bi dos estágios imaturos (identidade: 1,0000) */
+  protected readonly somaB = computed(() => (this.analise()?.anova ?? []).reduce((s, e) => s + e.b, 0));
 
   /** Gráfico de barras: inclinação bi de cada estágio (Podoler & Rogers) */
   protected readonly barras = computed(() => {

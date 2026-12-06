@@ -12,6 +12,9 @@
       <span class="pill pill-ativo">ATIVO</span>
       <strong>{{ cenario.nome }}</strong>
       <span class="muted">{{ cenario.culturaNome }} · {{ cenario.pragaNome }} · {{ cenario.usuarioNome }}</span>
+      @if (contadores(); as n) {
+        <span class="contadores">▦ {{ n.talhoes }} talhões · {{ n.amostrasPorTalhao }} amostras/talhão · {{ n.pontos }} pontos GPS</span>
+      }
     </div>
   }
 
@@ -28,9 +31,8 @@
     <button
       class="tab"
       [class.active]="lifeTable.abaAtiva() === aba.indice"
-      [class.futura]="!aba.disponivel"
       (click)="selecionarAba(aba)"
-      [title]="aba.disponivel ? aba.titulo : 'Disponível na Entrega 2'"
+      [title]="aba.titulo"
     >
       {{ aba.titulo }}
     </button>
@@ -49,7 +51,7 @@
       @case (4) { <app-matriz-k /> }
       @case (5) { <app-correlacao-regressao /> }
       @case (6) { <app-graficos-estagio-critico /> }
-      @default { <app-em-breve [titulo]="tituloAbaAtual()" /> }
+      @case (7) { <app-ranking-criticidade /> }
     }
   }
 </main>

@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api.config';
 import { AnaliseFatorChave, computeKeyFactorAnalysis } from './fator-chave.math';
 import { computeCompleteAnalysis, ResultadoAnalise } from './life-table.math';
+import { computeCriticalityRanking, RankingCriticidade } from './ranking.math';
 import {
   CenarioAnalitico,
   CriarCenarioPayload,
@@ -68,10 +69,16 @@ export class LifeTableService {
   readonly plotLifeTables = computed(() => this.analise()?.tabelasPorTalhao ?? []);
   readonly meanLifeTable = computed(() => this.analise()?.tabelaMedia ?? null);
 
-  /** Entrega 2 — matriz de k, Pearson, ANOVA e estágio crítico (calculados no front, como a Entrega 1) */
+  /** Abas 4 a 6 — matriz de k, Pearson, ANOVA e estágio crítico (mesmo cálculo do backend em fator-chave.math.ts) */
   readonly fatorChave = computed<AnaliseFatorChave | null>(() => {
     const tabelas = this.plotLifeTables();
     return tabelas.length ? computeKeyFactorAnalysis(tabelas) : null;
+  });
+
+  /** Aba 7 — ranking de criticidade pelos 4 critérios (mesmo cálculo do backend em ranking.math.ts) */
+  readonly ranking = computed<RankingCriticidade | null>(() => {
+    const fator = this.fatorChave();
+    return fator ? computeCriticalityRanking(fator, this.meanLifeTable()) : null;
   });
 
   // ------------------------------------------------------------------ notificações

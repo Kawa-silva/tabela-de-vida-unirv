@@ -3,7 +3,7 @@ import { lista, objeto, texto } from '../common/validacao';
 import { FaseInput, TalhaoInput } from './life-table.math';
 import { LifeTableMathEngine } from './life-table-math.engine';
 
-/** AnaliseEcologicaController — POST /api/analise/calcular (RF010, RF011). */
+/** AnaliseEcologicaController — POST /api/analise/calcular (RF010 a RF018: tabelas, fator-chave e ranking). */
 @Controller('analise')
 export class AnaliseEcologicaController {
   constructor(private readonly engine: LifeTableMathEngine) {}

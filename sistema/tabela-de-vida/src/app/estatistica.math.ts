@@ -75,6 +75,22 @@ export function pValorF(F: number, gl1: number, gl2: number): number {
   return Math.min(1, Math.max(0, betaIncompleta(gl2 / (gl2 + gl1 * F), gl2 / 2, gl1 / 2)));
 }
 
+/**
+ * t crítico bicaudal: valor de t com P(|T| > t) = alfa para gl graus de liberdade
+ * (ex.: alfa = 0,05 e gl = 8 → 2,306). Calculado por bisseção sobre pValorT.
+ */
+export function tCritico(gl: number, alfa = 0.05): number {
+  if (gl <= 0 || alfa <= 0 || alfa >= 1) return 0;
+  let baixo = 0;
+  let alto = 1e4;
+  for (let i = 0; i < 200; i++) {
+    const meio = (baixo + alto) / 2;
+    if (pValorT(meio, gl) > alfa) baixo = meio;
+    else alto = meio;
+  }
+  return (baixo + alto) / 2;
+}
+
 export interface RegressaoLinear {
   n: number;
   a: number;
@@ -84,12 +100,15 @@ export interface RegressaoLinear {
   sqReg: number;
   sqRes: number;
   sqTotal: number;
+  /** média de x e Σ(x − x̄)², usados no erro padrão dos coeficientes */
+  mediaX: number;
+  sxx: number;
 }
 
 /** regressão linear simples y = a + b·x (mínimos quadrados); casos degenerados devolvem b = 0, r = 0 */
 export function regressaoLinear(x: number[], y: number[]): RegressaoLinear {
   const n = Math.min(x.length, y.length);
-  if (n === 0) return { n: 0, a: 0, b: 0, r: 0, r2: 0, sqReg: 0, sqRes: 0, sqTotal: 0 };
+  if (n === 0) return { n: 0, a: 0, b: 0, r: 0, r2: 0, sqReg: 0, sqRes: 0, sqTotal: 0, mediaX: 0, sxx: 0 };
   const mx = x.slice(0, n).reduce((s, v) => s + v, 0) / n;
   const my = y.slice(0, n).reduce((s, v) => s + v, 0) / n;
   let sxx = 0;
@@ -101,11 +120,11 @@ export function regressaoLinear(x: number[], y: number[]): RegressaoLinear {
     sxy += (x[i] - mx) * (y[i] - my);
   }
   const eps = 1e-12;
-  if (sxx < eps || n < 2) return { n, a: my, b: 0, r: 0, r2: 0, sqReg: 0, sqRes: syy, sqTotal: syy };
+  if (sxx < eps || n < 2) return { n, a: my, b: 0, r: 0, r2: 0, sqReg: 0, sqRes: syy, sqTotal: syy, mediaX: mx, sxx };
   const b = sxy / sxx;
   const a = my - b * mx;
   const sqReg = b * sxy;
   const sqRes = Math.max(0, syy - sqReg);
   const r = syy < eps ? 0 : Math.max(-1, Math.min(1, sxy / Math.sqrt(sxx * syy)));
-  return { n, a, b, r, r2: r * r, sqReg, sqRes, sqTotal: syy };
+  return { n, a, b, r, r2: r * r, sqReg, sqRes, sqTotal: syy, mediaX: mx, sxx };
 }

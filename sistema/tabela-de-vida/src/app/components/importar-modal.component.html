@@ -22,7 +22,7 @@
         </div>
 
         <textarea class="import-textarea" rows="12" placeholder="Fase&#9;A1&#9;A2&#9;A3&#10;Ov&#9;9&#9;0&#9;8&#10;N1&#9;0&#9;0&#9;0"
-          [ngModel]="texto()" (ngModelChange)="texto.set($event)"></textarea>
+          [ngModel]="texto()" (ngModelChange)="alterarTexto($event)"></textarea>
 
         <p class="small">
           @if (blocos().length > 0) {
@@ -35,11 +35,18 @@
           }
         </p>
 
+        @for (p of problemas(); track p) {
+          <p class="small negativo">⚠ {{ p }}</p>
+        }
+        @if (erro(); as e) {
+          <div class="alert alert-erro">{{ e }}</div>
+        }
+
         <div class="acoes-finais">
           <button class="btn btn-secondary" (click)="preencherExemplo()">Preencher Exemplo de Teste</button>
           <span class="spacer"></span>
           <button class="btn btn-secondary" (click)="fechar.emit()">Cancelar</button>
-          <button class="btn btn-primary" [disabled]="blocos().length === 0 || lifeTable.salvando()" (click)="importar()">Processar e Importar</button>
+          <button class="btn btn-primary" [disabled]="!texto().trim() || lifeTable.salvando()" (click)="importar()">Processar e Importar</button>
         </div>
       }
     </div>

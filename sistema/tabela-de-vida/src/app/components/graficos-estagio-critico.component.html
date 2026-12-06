@@ -11,11 +11,31 @@
         <p class="muted">{{ c.nome }} — método de Varley &amp; Gradwell (flutuação de kx vs K total) e inclinação bi (Podoler &amp; Rogers, 1975)</p>
 
         @if (a.estagioCritico; as e) {
-          <div class="summary-grid">
+          <div class="summary-grid banner-critico">
             <div class="summary-card destaque">
-              <span class="label">Estágio crítico (maior b)</span>
+              <span class="label">Estágio crítico (maior bi positivo)</span>
               <strong>{{ e.label }}</strong>
-              <span class="small">b = {{ e.b | num: 4 }}</span>
+              <span class="small">Podoler &amp; Rogers (1975)</span>
+            </div>
+            <div class="summary-card destaque">
+              <span class="label">Inclinação bi</span>
+              <strong>{{ e.b | num: 4 }}</strong>
+              <span class="small">{{ e.b * 100 | num: 1 }}% da variação do K total</span>
+            </div>
+            <div class="summary-card destaque">
+              <span class="label">Determinação R²</span>
+              <strong>{{ e.r2 | num: 4 }}</strong>
+              <span class="small">regressão kx × K total</span>
+            </div>
+            <div class="summary-card destaque">
+              <span class="label">Correlação r</span>
+              <strong>{{ e.r | num: 4 }}</strong>
+              <span class="small">com o K total</span>
+            </div>
+            <div class="summary-card destaque">
+              <span class="label">F da ANOVA</span>
+              <strong>{{ e.F | num: 3 }}</strong>
+              <span class="small">p = {{ e.p | num: 4 }} ({{ e.p < 0.05 ? 'significativo' : 'não significativo' }} a 5%)</span>
             </div>
           </div>
         } @else {
@@ -113,6 +133,46 @@
         <div class="legenda">
           <span class="item"><span class="amostra" style="background:#166534"></span> Talhão</span>
           <span class="item"><span class="amostra" style="background:#b91c1c"></span> Reta de regressão</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Tabela Comparativa dos Estágios — Inclinações bi (Podoler &amp; Rogers)</h2>
+        <p class="muted">Ordenada pela inclinação b; como Σ kx = K total em cada talhão, a soma das inclinações dos estágios imaturos é 1</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Posição</th><th>Estágio</th><th>Inclinação bi</th><th>% da variação do K</th><th>r</th><th>R²</th><th>F</th><th>p-valor</th><th>p &lt; 0,05</th></tr>
+            </thead>
+            <tbody>
+              @for (l of comparativo(); track l.codigo; let i = $index) {
+                <tr [class.destaque]="l.codigo === a.estagioCritico?.codigo">
+                  <td>{{ i + 1 }}º</td>
+                  <td><strong>{{ l.label }}</strong></td>
+                  <td>{{ l.b | num: 4 }}</td>
+                  <td>{{ l.b * 100 | num: 2 }}%</td>
+                  <td>{{ l.r | num: 4 }}</td>
+                  <td>{{ l.r2 | num: 4 }}</td>
+                  <td>{{ l.F | num: 3 }}</td>
+                  <td>{{ l.p | num: 4 }}</td>
+                  <td [class.sig-sim]="l.significativo">{{ l.significativo ? 'Sim' : 'Não' }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr class="summary-row">
+                <td></td>
+                <td>Σ bi (estágios imaturos)</td>
+                <td>{{ somaB() | num: 4 }}</td>
+                <td>{{ somaB() * 100 | num: 2 }}%</td>
+                <td colspan="5"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="nota">
+          <strong>Identidade:</strong> Σ bi = 1,0000 porque K total = Σ kx em cada talhão, logo a regressão de K total sobre ele mesmo tem
+          inclinação 1, que se reparte entre os estágios. O estágio com maior bi positivo é o estágio crítico (fator-chave).
         </div>
       </section>
     }

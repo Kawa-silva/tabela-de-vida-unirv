@@ -10,6 +10,7 @@ import {
   TalhaoInput,
 } from './life-table.math';
 import { AnaliseFatorChave, computeKeyFactorAnalysis, ResultadoAnaliseCompleta } from './fator-chave.math';
+import { computeCriticalityRanking, RankingCriticidade } from './ranking.math';
 
 /**
  * LifeTableMathEngine — serviço injetável que expõe o motor matemático da tabela de vida.
@@ -17,6 +18,7 @@ import { AnaliseFatorChave, computeKeyFactorAnalysis, ResultadoAnaliseCompleta }
  *
  * Entrega 1: tabela por talhão (RF010) e tabela média + MIx (RF011).
  * Entrega 2: matriz de k, Pearson, ANOVA e estágio crítico (fator-chave) em fator-chave.math.ts.
+ * Entrega 3: ranking de criticidade pelos 4 critérios em ranking.math.ts.
  */
 @Injectable()
 export class LifeTableMathEngine {
@@ -32,8 +34,13 @@ export class LifeTableMathEngine {
     return computeKeyFactorAnalysis(tabelas);
   }
 
+  computeCriticalityRanking(fatorChave: AnaliseFatorChave, tabelaMedia: TabelaMedia): RankingCriticidade {
+    return computeCriticalityRanking(fatorChave, tabelaMedia);
+  }
+
   computeCompleteAnalysis(talhoes: TalhaoInput[], fases: FaseInput[], opcoes?: OpcoesCalculo): ResultadoAnaliseCompleta {
     const base = computeCompleteAnalysis(talhoes, fases, opcoes);
-    return { ...base, fatorChave: computeKeyFactorAnalysis(base.tabelasPorTalhao) };
+    const fatorChave = computeKeyFactorAnalysis(base.tabelasPorTalhao);
+    return { ...base, fatorChave, ranking: computeCriticalityRanking(fatorChave, base.tabelaMedia) };
   }
 }
