@@ -9,6 +9,7 @@
  */
 import { desvioPadrao, erroPadrao, media, ResultadoAnalise, TabelaVidaTalhao } from './life-table.math';
 import { pValorF, pValorT, regressaoLinear, RegressaoLinear, tCritico } from './estatistica.math';
+import type { RankingCriticidade } from './ranking.math';
 
 export interface FaseChave {
   codigo: string;
@@ -116,6 +117,7 @@ export interface AnaliseFatorChave {
 
 export interface ResultadoAnaliseCompleta extends ResultadoAnalise {
   fatorChave: AnaliseFatorChave;
+  ranking: RankingCriticidade;
 }
 
 const ALFA = 0.05;
